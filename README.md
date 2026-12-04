@@ -1,28 +1,43 @@
 # TaskFlow – Smart To-Do List Application
 
-TaskFlow is a responsive, full-stack To-Do List application built with React, TypeScript, Tailwind CSS, Express, and SQLite (with optional **Supabase** Auth + PostgreSQL support). It includes account authentication, complete CRUD operations, real-time task statistics, progress tracking, search, filtering, sorting, and overdue task highlighting.
+TaskFlow is a responsive, full-stack task management application built with **React**, **TypeScript**, **Tailwind CSS**, **Express**, and **SQLite**, with plug-and-play **Supabase** (Auth + PostgreSQL) support. It features secure account authentication, full CRUD operations, live productivity metrics, filtering/sorting, and automatic overdue tracking.
 
-## Features
+---
 
-- **User Authentication**: Sign up and sign in with email and password (`scrypt`-hashed passwords in SQLite or Supabase Auth when configured).
-- **Create Tasks**: Add tasks with mandatory title validation, optional description, due date, priority (`High`, `Medium`, `Low`), and category (`Personal`, `Academic`, `Work`, `Other`).
-- **View & Organize**: Dedicated views for All Tasks, Pending Tasks, Completed Tasks, and Today's Tasks, plus live category counts and completion progress.
-- **Update & Complete**: Edit any task's details or status (`Pending` / `Completed`) in a modal dialog, or toggle completion directly from the task card.
-- **Delete with Confirmation**: Remove tasks with an explicit confirmation prompt to prevent accidental deletion.
-- **Search, Filter & Sort**: Search by title, filter by priority or category, sort by due date, priority, or creation order, and clear all active filters in one click.
-- **Overdue Highlighting**: Automatically flags pending tasks whose due date has passed.
+## Tech Stack
+
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend** | React, TypeScript, Tailwind CSS v4, Vite |
+| **Backend** | Node.js, Express REST API |
+| **Database & Auth** | SQLite (`scrypt` password hashing) / Supabase (Auth + PostgreSQL with RLS) |
+
+---
+
+## Key Features
+
+* **User Authentication:** Register and sign in using email and password (`scrypt`-hashed credentials in SQLite or Supabase Auth when configured).
+* **Full Task CRUD:**
+  * **Create:** Add tasks with required title validation, optional description, due date, priority (`High`, `Medium`, `Low`), and category (`Personal`, `Academic`, `Work`, `Other`).
+  * **Read & Organize:** Switch between *All Tasks*, *Pending*, *Completed*, and *Today's Tasks*, complete with live category counts and completion progress bars.
+  * **Update:** Edit task attributes or toggle status (`Pending` ↔ `Completed`) directly from a task card or modal dialog.
+  * **Delete:** Remove tasks safely via an explicit confirmation modal.
+* **Search, Filter & Sort:** Search tasks by title, filter by priority or category, sort by due date, priority, or creation order, and reset all active filters in one click.
+* **Overdue Highlighting:** Automatically flags pending tasks whose due date has passed.
+
+---
 
 ## Project Structure
 
 ```text
 ├── server.ts                  # Express REST API server, auth middleware & Vite integration
 ├── server/
-│   ├── db.ts                  # SQLite database schema, scrypt hashing, validation & queries
-│   └── supabase.ts            # Supabase Auth & PostgREST integration (when env vars are set)
+│   ├── db.ts                  # SQLite schema, scrypt password hashing, validation & queries
+│   └── supabase.ts            # Supabase Auth & PostgREST adapter (active when env vars are set)
 ├── supabase_schema.sql        # SQL script to create public.tasks & RLS policies in Supabase
 ├── src/
 │   ├── api/
-│   │   └── tasks.ts           # Frontend REST API client & date helpers
+│   │   └── tasks.ts           # Frontend REST API client & date utility helpers
 │   ├── components/
 │   │   ├── AuthScreen.tsx
 │   │   ├── DeleteConfirmModal.tsx
@@ -38,48 +53,7 @@ TaskFlow is a responsive, full-stack To-Do List application built with React, Ty
 │   ├── App.tsx                # Main application & authenticated dashboard
 │   ├── index.css              # Tailwind CSS v4 & typography setup
 │   └── main.tsx               # React entry point
-├── .env.example
+├── .env.example               # Sample environment variables template
 ├── index.html
 ├── package.json
-└── taskflow.db                # Local SQLite database file (used when Supabase is not configured)
-```
-
-## Connecting Supabase (Optional)
-
-1. Open your Supabase Dashboard **SQL Editor** and run the contents of `supabase_schema.sql` to create `public.tasks` and its Row Level Security (RLS) policies.
-2. In AI Studio **Settings → Secrets** (or your local `.env` file), add:
-   - `SUPABASE_URL` — your Supabase project URL
-   - `SUPABASE_PUBLISHABLE_KEY` — your Supabase publishable / anon key
-3. Restart the server. TaskFlow will automatically route authentication and task CRUD operations through Supabase.
-
-## REST API Endpoints
-
-### Authentication
-- `POST /api/auth/register` — Register a new user account and return a signed Bearer token.
-- `POST /api/auth/login` — Authenticate with email/password and return a signed Bearer token.
-- `GET /api/auth/me` — Verify Bearer token and return current user profile.
-
-### Tasks (Requires `Authorization: Bearer <token>`)
-- `GET /api/tasks` — Retrieve all tasks for the signed-in user (supports `?status=`, `?priority=`, `?category=`, `?search=`, `?today=true`).
-- `GET /api/tasks/:id` — Retrieve a single task by ID.
-- `POST /api/tasks` — Create a new task.
-- `PUT /api/tasks/:id` — Update an existing task's details or status.
-- `DELETE /api/tasks/:id` — Delete a task by ID.
-
-## Installation & Execution
-
-1. **Install dependencies**:
-   ```bash
-   npm install
-   ```
-
-2. **Start development server** (runs Express API + Vite frontend on port `3000`):
-   ```bash
-   npm run dev
-   ```
-
-3. **Build for production & run**:
-   ```bash
-   npm run build
-   NODE_ENV=production npm start
-   ```
+└── taskflow.db                # Local SQLite database (auto-generated when Supabase is unset)
